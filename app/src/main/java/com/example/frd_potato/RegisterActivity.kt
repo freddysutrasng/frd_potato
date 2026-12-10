@@ -3,8 +3,14 @@ package com.example.frd_potato
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.frd_potato.data.api.HashUtil
+import com.example.frd_potato.data.api.SupabaseApiClient
+import com.example.frd_potato.data.model.UserRequest
 import com.example.frd_potato.databinding.ActivityRegisterBinding
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -26,8 +32,6 @@ class RegisterActivity : AppCompatActivity() {
         // Ambil email yang dikirim dari halaman Register With Gmail
         val email = intent.getStringExtra("email") ?: ""
         binding.etEmail.setText(email)
-
-        val akunPref = getSharedPreferences("akun_pref", MODE_PRIVATE)
 
         binding.btnDaftar.setOnClickListener {
             val nama = binding.etNama.text.toString().trim()
@@ -61,10 +65,6 @@ class RegisterActivity : AppCompatActivity() {
                 binding.layoutUsername.error = "Username tidak boleh mengandung spasi"
                 return@setOnClickListener
             }
-            if (akunPref.contains("password_$username")) {
-                binding.layoutUsername.error = "Username sudah dipakai"
-                return@setOnClickListener
-            }
 
             // VALIDASI 3: password minimal 6 karakter
             if (password.length < 6) {
@@ -72,20 +72,50 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Lolos validasi -> simpan seluruh data registrasi ke SharedPreferences
-            val editor = akunPref.edit()
-            editor.putString("nama_$username", nama)
-            editor.putString("email_$username", email)
-            editor.putString("password_$username", password)
-            editor.apply()
+            // Lolos validasi -> kirim data ke tabel users di Supabase (POST)
+            daftarKeSupabase(nama, email, username, password)
+        }
+    }
 
-            // Tampilkan halaman informasi "Registrasi Berhasil"
-            val intentBerhasil = Intent(this, RegisterSuccessActivity::class.java)
-            intentBerhasil.putExtra("nama", nama)
-            intentBerhasil.putExtra("email", email)
-            intentBerhasil.putExtra("username", username)
-            startActivity(intentBerhasil)
-            finish() // halaman Registrasi ditutup
+    // Pertemuan 12: Register -> INSERT ke tabel mobile.users
+    private fun daftarKeSupabase(nama: String, email: String, username: String, password: String) {
+        binding.btnDaftar.isEnabled = false
+        binding.btnDaftar.text = "Mendaftarkan..."
+
+        lifecycleScope.launch {
+            try {
+                val dataUser = UserRequest(
+                    nama = nama,
+                    email = email,
+                    username = username,
+                    password_hash = HashUtil.sha256(password) // password tidak disimpan mentah
+                )
+                val response = SupabaseApiClient.userService.register(dataUser)
+
+                when {
+                    // 201 Created -> berhasil masuk ke tabel users
+                    response.isSuccessful -> {
+                        val intentBerhasil = Intent(this@RegisterActivity, RegisterSuccessActivity::class.java)
+                        intentBerhasil.putExtra("nama", nama)
+                        intentBerhasil.putExtra("email", email)
+                        intentBerhasil.putExtra("username", username)
+                        startActivity(intentBerhasil)
+                        finish() // halaman Registrasi ditutup
+                    }
+                    // 409 Conflict -> username sudah ada di tabel users
+                    response.code() == 409 -> {
+                        binding.layoutUsername.error = "Username sudah dipakai"
+                    }
+                    else -> {
+                        Toast.makeText(this@RegisterActivity, "Gagal daftar (kode ${response.code()})", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@RegisterActivity, "Tidak bisa terhubung ke server", Toast.LENGTH_SHORT).show()
+            } finally {
+                binding.btnDaftar.isEnabled = true
+                binding.btnDaftar.text = "Registrasi"
+            }
         }
     }
 

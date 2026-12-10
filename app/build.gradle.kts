@@ -41,6 +41,10 @@ dependencies {
     implementation(libs.androidx.gridlayout)
     implementation(libs.androidx.viewpager2)
     implementation(libs.dotsindicator)
+    // Pertemuan 12: Retrofit (REST API) + Gson + Coroutines
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

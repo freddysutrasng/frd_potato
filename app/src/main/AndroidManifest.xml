@@ -86,6 +86,15 @@
             android:name=".Onboarding.OnboardingActivity"
             android:exported="false" />
 
+        <!-- Pertemuan 12: CRUD Supabase -->
+        <activity
+            android:name=".Pinjaman.KelolaPinjamanActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".Simpanan.KelolaSimpananActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

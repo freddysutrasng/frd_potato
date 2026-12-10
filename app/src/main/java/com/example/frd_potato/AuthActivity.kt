@@ -3,8 +3,12 @@ package com.example.frd_potato
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.frd_potato.data.api.HashUtil
+import com.example.frd_potato.data.api.SupabaseApiClient
 import com.example.frd_potato.databinding.ActivityAuthBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class AuthActivity : AppCompatActivity() {
 
@@ -15,10 +19,6 @@ class AuthActivity : AppCompatActivity() {
         binding = ActivityAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // "user_pref" = status login, "akun_pref" = akun hasil Registrasi
-        val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
-        val akunPref = getSharedPreferences("akun_pref", MODE_PRIVATE)
-
         binding.btnLogin.setOnClickListener {
             val username = binding.etUsername.text.toString().trim()
             val password = binding.etPassword.text.toString()
@@ -27,7 +27,7 @@ class AuthActivity : AppCompatActivity() {
             binding.layoutUsername.error = null
             binding.layoutPassword.error = null
 
-            // CEK 1: username dan password tidak boleh kosong
+            // CEK: username dan password tidak boleh kosong
             if (username.isEmpty()) {
                 binding.layoutUsername.error = "Username wajib diisi"
                 return@setOnClickListener
@@ -37,33 +37,8 @@ class AuthActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // KONDISI 1: username sama dengan password
-            val usernameSamaPassword = (username == password)
-
-            // KONDISI 2: username & password sesuai data Registrasi di SharedPreferences
-            val passwordTersimpan = akunPref.getString("password_$username", null)
-            val akunTerdaftar = (passwordTersimpan != null && password == passwordTersimpan)
-
-            if (usernameSamaPassword || akunTerdaftar) {
-                // Login berhasil -> simpan status login
-                val nama = akunPref.getString("nama_$username", username)
-
-                val editor = sharedPref.edit()
-                editor.putBoolean("isLogin", true)
-                editor.putString("username", username)
-                editor.putString("nama", nama)
-                editor.apply()
-
-                startActivity(Intent(this, BaseActivity::class.java))
-                finish() // Login ditutup agar tombol back tidak kembali ke sini
-            } else {
-                // Login gagal -> MaterialAlertDialog
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Login Gagal")
-                    .setMessage("Username atau password salah. Silahkan coba lagi.")
-                    .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-                    .show()
-            }
+            // Cek ke tabel users di Supabase (tidak ada lagi akun default dari kode)
+            loginKeSupabase(username, password)
         }
 
         // Tombol Register With Gmail -> halaman input email
@@ -75,5 +50,52 @@ class AuthActivity : AppCompatActivity() {
         binding.tvDaftar.setOnClickListener {
             startActivity(Intent(this, EmailInputActivity::class.java))
         }
+    }
+
+    // Login: GET tabel users dengan username + password_hash yang cocok
+    private fun loginKeSupabase(username: String, password: String) {
+        binding.btnLogin.isEnabled = false
+        binding.btnLogin.text = "Memeriksa akun..."
+
+        lifecycleScope.launch {
+            try {
+                val hasil = SupabaseApiClient.userService.login(
+                    username = "eq.$username",
+                    passwordHash = "eq.${HashUtil.sha256(password)}"
+                )
+
+                if (hasil.isNotEmpty()) {
+                    // Akun ditemukan -> simpan status login
+                    val akun = hasil[0]
+                    val editor = getSharedPreferences("user_pref", MODE_PRIVATE).edit()
+                    editor.putBoolean("isLogin", true)
+                    editor.putLong("userId", akun.id)
+                    editor.putString("username", akun.username)
+                    editor.putString("nama", akun.nama)
+                    editor.putString("email", akun.email)
+                    editor.putString("role", akun.role)
+                    editor.apply()
+
+                    startActivity(Intent(this@AuthActivity, BaseActivity::class.java))
+                    finish() // Login ditutup agar tombol back tidak kembali ke sini
+                } else {
+                    // Tidak ada akun yang cocok
+                    tampilkanGagal("Username atau password salah. Belum punya akun? Daftar dulu lewat Register With Gmail.")
+                }
+            } catch (e: Exception) {
+                tampilkanGagal("Tidak bisa terhubung ke server. Periksa koneksi internet.")
+            } finally {
+                binding.btnLogin.isEnabled = true
+                binding.btnLogin.text = "Masuk"
+            }
+        }
+    }
+
+    private fun tampilkanGagal(pesan: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Login Gagal")
+            .setMessage(pesan)
+            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+            .show()
     }
 }

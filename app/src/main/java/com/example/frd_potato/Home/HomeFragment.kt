@@ -9,16 +9,26 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import com.example.frd_potato.Home.pertemuan_9.NinthActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.frd_potato.Home.pengajuan.PengajuanAdapter
 import com.example.frd_potato.Layanan.LayananActivity
 import com.example.frd_potato.Message.MessageActivity
 import com.example.frd_potato.Onboarding.OnboardingActivity
+import com.example.frd_potato.Pinjaman.KelolaPinjamanActivity
 import com.example.frd_potato.R
+import com.example.frd_potato.Simpanan.KelolaSimpananActivity
 import com.example.frd_potato.WebViewActivity
+import com.example.frd_potato.data.api.KursApiClient
+import com.example.frd_potato.data.api.SupabaseApiClient
 import com.example.frd_potato.databinding.FragmentHomeBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.util.Locale
 
 // Fragment Beranda (halaman pertama setelah login)
 class HomeFragment : Fragment() {
@@ -57,10 +67,12 @@ class HomeFragment : Fragment() {
 
         // ===== Menu Cepat (GridLayout 4 kolom, sesuai grand design) =====
         // Baris 1: Setor, Tarik, Pinjam, Angsuran
-        binding.menuSetor.setOnClickListener { pindahMenu(R.id.simpanan) }
-        binding.menuTarik.setOnClickListener { pindahMenu(R.id.simpanan) }
+        // Setor / Tarik -> CRUD tabel simpanan (Supabase)
+        binding.menuSetor.setOnClickListener { bukaSimpanan("Setor") }
+        binding.menuTarik.setOnClickListener { bukaSimpanan("Tarik") }
+        // Pinjam -> CRUD tabel pinjaman (Supabase)
         binding.menuPinjam.setOnClickListener {
-            startActivity(Intent(requireContext(), NinthActivity::class.java))
+            startActivity(Intent(requireContext(), KelolaPinjamanActivity::class.java))
         }
         binding.menuAngsuran.setOnClickListener { pindahMenu(R.id.pinjaman) }
 
@@ -71,6 +83,70 @@ class HomeFragment : Fragment() {
         }
         binding.menuLayanan.setOnClickListener { bukaLayanan(2) }   // tab Layanan
         binding.menuPanduan.setOnClickListener { bukaPanduan() }
+
+        // ===== Pertemuan 12: ambil data dari REST API =====
+        loadKurs()
+
+        // Tombol Refresh memanggil API kurs lagi
+        binding.btnRefreshKurs.setOnClickListener { loadKurs() }
+    }
+
+    // Dipanggil setiap Beranda tampil lagi (misalnya setelah kembali dari halaman Pinjaman Saya)
+    override fun onResume() {
+        super.onResume()
+        loadPengajuanTerbaru()
+    }
+
+    // Membuka halaman Simpanan Saya dan langsung menampilkan form Setor / Tarik
+    private fun bukaSimpanan(tipe: String) {
+        val intent = Intent(requireContext(), KelolaSimpananActivity::class.java)
+        intent.putExtra("tipe", tipe)
+        startActivity(intent)
+    }
+
+    // GET kurs USD -> IDR dari api.frankfurter.dev (Retrofit)
+    private fun loadKurs() {
+        binding.tvKurs.text = "Memuat kurs..."
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val kurs = KursApiClient.apiService.getKurs()
+                val rupiah = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"))
+                    .apply { maximumFractionDigits = 0 }
+                    .format(kurs.rate)
+                binding.tvKurs.text = "1 ${kurs.base} = Rp $rupiah"
+                binding.tvTanggalKurs.text = "Per tanggal ${kurs.date} · memengaruhi harga CPO/TBS"
+            } catch (e: Exception) {
+                binding.tvKurs.text = "Gagal mengambil kurs."
+                binding.tvTanggalKurs.text = "Periksa koneksi internet, lalu tekan Refresh."
+            }
+        }
+    }
+
+    // GET 5 pengajuan pinjaman terbaru dari tabel mobile.pinjaman di Supabase (Retrofit)
+    private fun loadPengajuanTerbaru() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val daftar = SupabaseApiClient.pinjamanService.getPinjamanTerbaru()
+
+                binding.rvPengajuan.adapter = PengajuanAdapter(daftar)
+
+                /** List Tampil Vertical */
+                binding.rvPengajuan.layoutManager = LinearLayoutManager(requireContext())
+
+                /** List Tampil Horizontal */
+                //binding.rvPengajuan.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+                /** List Tampil Grid */
+                //binding.rvPengajuan.layoutManager = GridLayoutManager(requireContext(), 2)
+
+                binding.tvInfoPengajuan.text =
+                    if (daftar.isEmpty()) "Belum ada pengajuan pinjaman."
+                    else "${daftar.size} pengajuan terakhir dari database"
+            } catch (e: Exception) {
+                binding.tvInfoPengajuan.text = "Gagal memuat data dari server."
+                Toast.makeText(requireContext(), "Gagal memuat pengajuan pinjaman", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     // Membuka halaman Info & Layanan pada tab tertentu (0 = Notifikasi, 2 = Layanan)
