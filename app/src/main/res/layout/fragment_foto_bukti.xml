@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab Foto Bukti: foto bukti setoran / KTP anggota -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/krem"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Foto Bukti Transaksi"
+        android:textColor="@color/teks_gelap"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="Ambil foto bukti setoran atau KTP anggota. Foto otomatis tersimpan di galeri."
+        android:textColor="@color/teks_abu"
+        android:textSize="13sp" />
+
+    <!-- Preview hasil foto -->
+    <ImageView
+        android:id="@+id/ivFotoBukti"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_kotak_menu"
+        android:contentDescription="Preview foto bukti"
+        android:scaleType="centerCrop" />
+
+    <!-- Tombol buka kamera -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAmbilFoto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Ambil Foto"
+        app:icon="@drawable/ic_kamera"
+        app:iconGravity="textStart" />
+
+</LinearLayout>

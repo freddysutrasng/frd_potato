@@ -45,6 +45,19 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+
+    // Kartu Anggota: ZXing untuk membuat QR Code
+    implementation("com.google.zxing:core:3.5.2")
+
+    // Kartu Anggota: CameraX + ML Kit untuk scan QR Code (versi yang sudah mendukung 16 KB)
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+    // Paksa versi terbaru (sumber peringatan libandroidx.graphics.path.so)
+    implementation("androidx.graphics:graphics-path:1.1.0")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

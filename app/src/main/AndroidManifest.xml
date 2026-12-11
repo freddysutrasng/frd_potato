@@ -2,8 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Izin internet untuk WebView -->
+    <!-- Izin internet untuk WebView dan REST API -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Kartu Anggota: kamera (tidak wajib ada, supaya HP tanpa kamera tetap bisa install) -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" /> <!-- Hanya untuk Android 9 ke bawah -->
 
     <application
         android:allowBackup="true"
@@ -14,6 +23,17 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Frd_potato">
+
+        <!-- Kartu Anggota: FileProvider untuk berbagi file foto dengan aplikasi kamera -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- Halaman pertama saat aplikasi dibuka -->
         <activity
@@ -70,7 +90,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Form Pengajuan Pinjaman (Pertemuan 9) - nama package DIPERBAIKI -->
+        <!-- Form Pengajuan Pinjaman (Pertemuan 9) -->
         <activity
             android:name=".Home.pertemuan_9.NinthActivity"
             android:exported="false"
@@ -95,6 +115,11 @@
             android:name=".Simpanan.KelolaSimpananActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Kartu Anggota: foto bukti, scan kartu, QR anggota (TabLayout + kamera) -->
+        <activity
+            android:name=".KartuAnggota.KartuAnggotaActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

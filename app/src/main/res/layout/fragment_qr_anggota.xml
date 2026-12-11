@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab QR Anggota: buat QR Code dari kode anggota (ZXing) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/krem"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="QR Code Anggota"
+            android:textColor="@color/teks_gelap"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="Tunjukkan QR ini ke pengurus koperasi saat setor atau bayar angsuran."
+            android:textColor="@color/teks_abu"
+            android:textSize="13sp" />
+
+        <!-- Isi QR Code (otomatis terisi username) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutIsiQr"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="Isi QR Code">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etIsiQr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBuatQr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Buat QR Code"
+            app:icon="@drawable/ic_qrcode"
+            app:iconGravity="textStart" />
+
+        <!-- Hasil QR Code -->
+        <ImageView
+            android:id="@+id/ivQrAnggota"
+            android:layout_width="250dp"
+            android:layout_height="250dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_kotak_menu"
+            android:contentDescription="QR Code anggota"
+            android:padding="12dp"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/tvKeteranganQr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="QR belum dibuat"
+            android:textColor="@color/teks_abu"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

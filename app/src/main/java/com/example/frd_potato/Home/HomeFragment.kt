@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.frd_potato.Home.pengajuan.PengajuanAdapter
+import com.example.frd_potato.KartuAnggota.KartuAnggotaActivity
 import com.example.frd_potato.Layanan.LayananActivity
 import com.example.frd_potato.Message.MessageActivity
 import com.example.frd_potato.Onboarding.OnboardingActivity
@@ -63,6 +64,10 @@ class HomeFragment : Fragment() {
         // Tombol ke halaman web
         binding.btnWebView.setOnClickListener {
             startActivity(Intent(requireContext(), WebViewActivity::class.java))
+        }
+        // Kartu Anggota: foto bukti, scan kartu, QR anggota
+        binding.btnKartuAnggota.setOnClickListener {
+            startActivity(Intent(requireContext(), KartuAnggotaActivity::class.java))
         }
 
         // ===== Menu Cepat (GridLayout 4 kolom, sesuai grand design) =====
